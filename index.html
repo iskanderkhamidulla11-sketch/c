@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Мой питомец</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 30px 20px;
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .pet-emoji {
+            font-size: 120px;
+            margin: 20px 0;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .pet-emoji:active {
+            transform: scale(0.95);
+        }
+
+        .stats {
+            background: #f0f0f0;
+            border-radius: 20px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 18px;
+        }
+
+        .hunger-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+
+        .hunger-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 100%;
+            height: 100%;
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #764ba2;
+            margin-top: 15px;
+        }
+
+        .message {
+            color: #666;
+            font-size: 14px;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐾 Мой питомец</h1>
+        
+        <div class="pet-emoji" id="petEmoji">
+            🐱
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <span>😋 Голод:</span>
+                <span id="hungerValue">100</span><span>%</span>
+            </div>
+            <div class="hunger-bar">
+                <div class="hunger-fill" id="hungerFill"></div>
+            </div>
+            
+            <div class="stat">
+                <span>❤️ Счастье:</span>
+                <span id="happinessValue">100</span><span>%</span>
+            </div>
+            <div class="hunger-bar">
+                <div class="hunger-fill" id="happinessFill"></div>
+            </div>
+        </div>
+
+        <div class="score">
+            🍖 Очки: <span id="score">0</span>
+        </div>
+
+        <button id="feedBtn">🍖 Покормить (+10)</button>
+        <button id="playBtn">🎾 Поиграть (+5)</button>
+
+        <div class="message" id="message">
+            Нажми на питомца, чтобы погладить!
+        </div>
+    </div>
+
+    <script>
+        // Состояние питомца
+        let hunger = 100;
+        let happiness = 100;
+        let score = 0;
+        
+        // Элементы DOM
+        const petEmoji = document.getElementById('petEmoji');
+        const hungerValue = document.getElementById('hungerValue');
+        const happinessValue = document.getElementById('happinessValue');
+        const hungerFill = document.getElementById('hungerFill');
+        const happinessFill = document.getElementById('happinessFill');
+        const scoreSpan = document.getElementById('score');
+        const messageDiv = document.getElementById('message');
+        
+        // Обновление интерфейса
+        function updateUI() {
+            hungerValue.textContent = Math.max(0, Math.min(100, hunger));
+            happinessValue.textContent = Math.max(0, Math.min(100, happiness));
+            hungerFill.style.width = `${Math.max(0, Math.min(100, hunger))}%`;
+            happinessFill.style.width = `${Math.max(0, Math.min(100, happiness))}%`;
+            scoreSpan.textContent = score;
+            
+            // Меняем эмодзи в зависимости от состояния
+            if (hunger <= 20) {
+                petEmoji.textContent = '😿';
+                messageDiv.textContent = '😢 Питомец голоден! Покорми его!';
+            } else if (happiness <= 20) {
+                petEmoji.textContent = '😔';
+                messageDiv.textContent = '😞 Питомцу грустно! Поиграй с ним!';
+            } else if (hunger > 70 && happiness > 70) {
+                petEmoji.textContent = '😸';
+                messageDiv.textContent = '😊 Питомец счастлив!';
+            } else {
+                petEmoji.textContent = '🐱';
+                messageDiv.textContent = 'Нажми на питомца, чтобы погладить!';
+            }
+        }
+        
+        // Проверка жизни питомца
+        function checkGameOver() {
+            if (hunger <= 0) {
+                messageDiv.textContent = '💀 Игра окончена! Питомец умер от голода. Обнови страницу, чтобы начать заново.';
+                document.getElementById('feedBtn').disabled = true;
+                document.getElementById('playBtn').disabled = true;
+                return true;
+            }
+            if (happiness <= 0) {
+                messageDiv.textContent = '💀 Игра окончена! Питомец умер от тоски. Обнови страницу, чтобы начать заново.';
+                document.getElementById('feedBtn').disabled = true;
+                document.getElementById('playBtn').disabled = true;
+                return true;
+            }
+            return false;
+        }
+        
+        // Покормить
+        function feed() {
+            if (checkGameOver()) return;
+            
+            hunger = Math.min(100, hunger + 10);
+            score += 10;
+            messageDiv.textContent = '🍖 Ням-ням! Спасибо!';
+            updateUI();
+            checkGameOver();
+            
+            // Telegram Haptic Feedback (если в Telegram)
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+            }
+        }
+        
+        // Поиграть
+        function play() {
+            if (checkGameOver()) return;
+            
+            happiness = Math.min(100, happiness + 5);
+            score += 5;
+            messageDiv.textContent = '🎾 Отлично поиграли!';
+            updateUI();
+            checkGameOver();
+            
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.HapticFeedback.impactOccurred('medium');
+            }
+        }
+        
+        // Погладить
+        function pet() {
+            if (checkGameOver()) return;
+            
+            happiness = Math.min(100, happiness + 3);
+            score += 3;
+            messageDiv.textContent = '😻 Мур-мур! Питомец тебя любит!';
+            updateUI();
+            
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.HapticFeedback.impactOccurred('soft');
+            }
+        }
+        
+        // Уменьшение голода и счастья со временем
+        function decreaseStats() {
+            if (checkGameOver()) return;
+            
+            hunger = Math.max(0, hunger - 1);
+            happiness = Math.max(0, happiness - 0.5);
+            updateUI();
+            checkGameOver();
+        }
+        
+        // Настройка Telegram WebApp
+        function setupTelegram() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                tg.expand(); // Растянуть на весь экран
+                tg.enableClosingConfirmation(); // Подтверждение при закрытии
+                tg.setHeaderColor('bg_color');
+                tg.setBackgroundColor('#667eea');
+                
+                // Отправляем данные о пользователе
+                const user = tg.initDataUnsafe?.user;
+                if (user) {
+                    messageDiv.textContent = `Привет, ${user.first_name}! Заботься о питомце!`;
+                }
+            }
+        }
+        
+        // Обработчики событий
+        document.getElementById('feedBtn').addEventListener('click', feed);
+        document.getElementById('playBtn').addEventListener('click', play);
+        petEmoji.addEventListener('click', pet);
+        
+        // Запуск
+        setupTelegram();
+        updateUI();
+        
+        // Таймер уменьшения статов каждые 5 секунд
+        setInterval(decreaseStats, 5000);
+        
+        // Сохраняем в localStorage (чтобы не сбрасывалось при обновлении)
+        function saveGame() {
+            localStorage.setItem('hunger', hunger);
+            localStorage.setItem('happiness', happiness);
+            localStorage.setItem('score', score);
+        }
+        
+        function loadGame() {
+            const savedHunger = localStorage.getItem('hunger');
+            if (savedHunger) {
+                hunger = parseFloat(savedHunger);
+                happiness = parseFloat(localStorage.getItem('happiness'));
+                score = parseInt(localStorage.getItem('score'));
+                updateUI();
+            }
+        }
+        
+        loadGame();
+        setInterval(saveGame, 10000);
+    </script>
+</body>
+</html>
